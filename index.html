@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OSS-DB Silver 4択クイズ（全100用語完全版）</title>
+<script>
+  (function() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 180; canvas.height = 180;
+    const ctx = canvas.getContext("2d");
+    const grad = ctx.createLinearGradient(0, 0, 180, 180);
+    grad.addColorStop(0, "#0078d4");
+    grad.addColorStop(1, "#004578");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 180, 180);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 54px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🐘", 90, 80);
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText("OSS-DB", 90, 136);
+    const link = document.createElement("link");
+    link.rel = "apple-touch-icon";
+    link.href = canvas.toDataURL("image/png");
+    document.head.appendChild(link);
+  })();
+</script>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 16px; background: #f0f4f8; margin: 0; }
+  .card { background: white; max-width: 580px; margin: 0 auto; padding: 22px 18px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+  .stats-bar { background: #e9ecef; padding: 8px 12px; border-radius: 8px; font-size: 13px; color: #495057; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+  .stats-actions { display: flex; gap: 6px; }
+  .weak-list-btn { background: #0078d4; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
+  .reset-btn { background: none; border: 1px solid #adb5bd; color: #6c757d; padding: 4px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+  .controls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 15px; text-align: left; }
+  .control-group { display: flex; flex-direction: column; gap: 4px; }
+  .control-label { font-size: 11px; color: #666; font-weight: bold; }
+  .select-box { padding: 7px 8px; border-radius: 6px; border: 1px solid #ced4da; font-size: 13px; background: #fff; color: #004578; font-weight: bold; cursor: pointer; width: 100%; }
+  .header { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #666; min-height: 24px; }
+  .badges { display: flex; gap: 6px; align-items: center; }
+  .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+  .badge-cat { background: #4a5568; }
+  .badge-wrong { background: #e53e3e; }
+  .badge-review { background: #ff9800; }
+  .word-area { display: flex; justify-content: center; align-items: center; min-height: 80px; margin: 16px 0; padding: 0 8px; }
+  h1.term-mode { font-size: 24px; margin: 0; color: #004578; word-break: break-word; }
+  h1.desc-mode { font-size: 16px; line-height: 1.5; margin: 0; color: #004578; text-align: left; font-weight: bold; }
+  button.choice-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 13px 15px; margin: 9px 0; font-size: 14px; line-height: 1.4; text-align: left; border: none; border-radius: 8px; background: #004578; color: white; cursor: pointer; transition: background 0.15s; }
+  button.choice-btn:active { background: #0078d4; color: white; }
+  button.choice-btn:disabled { background: #cbd5e0; color: #4a5568; cursor: not-allowed; }
+  button.choice-btn.correct-choice { background: #2f855a !important; color: white !important; font-weight: bold; }
+  button.choice-btn.wrong-choice { background: #c53030 !important; color: white !important; }
+  .key-num { background: rgba(255,255,255,0.2); padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: bold; flex-shrink: 0; margin-top: 1px; }
+  #feedback-area { display: none; margin-top: 15px; text-align: left; }
+  #result { font-weight: bold; font-size: 16px; margin: 0 0 10px 0; line-height: 1.4; white-space: pre-line; text-align: center; }
+  .tip-box { background: #ebf8ff; border-left: 4px solid #0078d4; padding: 12px 14px; border-radius: 6px; font-size: 13.5px; line-height: 1.5; color: #2d3748; margin-bottom: 12px; }
+  .tip-title { font-weight: bold; color: #005a9e; display: block; margin-bottom: 4px; font-size: 12px; }
+  .next-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 14px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; }
+  .restart-btn { background: #0078d4; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .sub-btn { background: #004578; color: white; font-weight: bold; border: none; padding: 15px; width: 100%; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 10px; }
+  .shortcut-hint { font-size: 11px; color: #888; margin-top: 14px; }
+  #weak-list-view { display: none; text-align: left; }
+  .weak-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+  .weak-header h2 { font-size: 18px; margin: 0; color: #004578; }
+  .weak-item { border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+  .weak-item-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
+  .weak-word { font-weight: bold; font-size: 15px; color: #004578; }
+  .weak-count-tag { background: #e53e3e; color: white; font-size: 11px; font-weight: bold; padding: 2px 8px; border-radius: 10px; flex-shrink: 0; }
+  .weak-cat-tag { background: #edf2f7; color: #4a5568; font-size: 11px; padding: 2px 6px; border-radius: 4px; margin-right: 6px; }
+  .weak-answer { font-size: 13px; color: #2d3748; margin-bottom: 6px; font-weight: bold; }
+  .weak-tip { font-size: 12.5px; color: #555; background: #ebf8ff; padding: 8px; border-radius: 4px; border-left: 3px solid #0078d4; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="stats-bar">
+    <span id="mastered-count">習得済み: 0 / 100用語</span>
+    <div class="stats-actions">
+      <button class="weak-list-btn" id="toggle-view-btn" onclick="toggleWeakListView()">📊 苦手一覧</button>
+      <button class="reset-btn" onclick="resetProgress()">リセット</button>
+    </div>
+  </div>
+
+  <div id="quiz-view">
+    <div class="controls-grid">
+      <div class="control-group">
+        <span class="control-label">カテゴリー絞り込み</span>
+        <select id="category-select" class="select-box" onchange="changeFilter()">
+          <option value="ALL">全カテゴリー（100用語）</option>
+          <option value="一般知識・アーキテクチャ">一般知識・アーキテクチャ</option>
+          <option value="インストール・設定・コマンド">インストール・設定・コマンド</option>
+          <option value="SQL基礎・DDL・DML">SQL基礎・DDL・DML</option>
+          <option value="関数・結合・副問合せ">関数・結合・高度なSQL</option>
+          <option value="トランザクション・ロック">トランザクション・MVCC・ロック</option>
+          <option value="バックアップ・保守・監視">バックアップ・VACUUM・監視</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <span class="control-label">出題モード（苦手優先）</span>
+        <select id="mode-select" class="select-box" onchange="changeFilter()">
+          <option value="normal">用語 → 説明</option>
+          <option value="reverse">説明 → 用語（逆転）</option>
+          <option value="random">ランダム（ミックス）</option>
+          <option value="weak">苦手克服（誤答ありのみ）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="header">
+      <span id="progress">問題 1 / 10</span>
+      <div class="badges">
+        <span id="cat-badge" class="badge badge-cat">一般知識・アーキテクチャ</span>
+        <span id="wrong-badge" class="badge badge-wrong" style="display:none;">誤答 0回</span>
+        <span id="review-badge" class="badge badge-review" style="display:none;">復習モード</span>
+      </div>
+    </div>
+
+    <div class="word-area">
+      <h1 id="word" class="term-mode">PostgreSQL ライセンス</h1>
+    </div>
+
+    <div id="choices"></div>
+
+    <div id="feedback-area">
+      <p id="result"></p>
+      <div class="tip-box">
+        <span class="tip-title">💡 試験での出題ポイント・ひっかけ注意</span>
+        <span id="tip-text"></span>
+      </div>
+      <button class="next-btn" id="next-btn" onclick="goNextQuestion()">次の問題へ ➔ (Enter)</button>
+    </div>
+
+    <div class="shortcut-hint">⌨️ PC操作: [1]〜[4]キーで回答 ／ [Enter]キーで次へ進む</div>
+  </div>
+
+  <div id="weak-list-view">
+    <div class="weak-header">
+      <h2 id="weak-list-title">📊 苦手用語ランキング（0件）</h2>
+      <button class="weak-list-btn" onclick="toggleWeakListView()">クイズに戻る</button>
+    </div>
+    <div id="weak-list-container"></div>
+  </div>
+</div>
+
+<script>
+  const QUESTIONS_PER_ROUND = 10;
+  const wordList = [
+    // --- 一般知識・アーキテクチャ (15用語) ---
+    { category: "一般知識・アーキテクチャ", word: "PostgreSQL ライセンス", answer: "MIT/BSDライセンスに類似した独自のオープンソースライセンス（商用利用・改変・再配布自由、ソース公開義務なし）", tip: "GPLではないため、PostgreSQLを組み込んだ商用製品を開発・販売してもソースコードの公開義務は発生しません。" },
+    { category: "一般知識・アーキテクチャ", word: "データベースクラスタ (DB Cluster)", answer: "1つのPostgreSQLサーバーインスタンスが管理する複数のデータベースの集合体（物理的には initdb で初期化されたデータディレクトリ）", tip: "複数サーバーによるクラスタリングではなく、単一インスタンスが管理する論理的なDBの集まりを指す点がPostgreSQL特有の用語です。" },
+    { category: "一般知識・アーキテクチャ", word: "デフォルトの3つのデータベース (postgres / template1 / template0)", answer: "管理用デフォルトDB（postgres）、新規DB作成時の標準ひな形（template1）、初期状態を保つクリーンなひな形（template0）", tip: "template1 にテーブルや拡張機能を追加すると、以降 CREATE DATABASE で作られる全DBに自動継承されます。文字コードを変更して作成する際は template0 を指定します。" },
+    { category: "一般知識・アーキテクチャ", word: "プロセスモデル (postmaster / バックエンドプロセス)", answer: "クライアント接続を待ち受ける親プロセス（postmaster）と、1接続ごとに1つforkされてクエリ処理を行うバックエンドプロセス", tip: "PostgreSQLはマルチスレッドではなく「マルチプロセスモデル」を採用しており、クライアント1接続につき1つのサーバープロセスが生成されます。" },
+    { category: "一般知識・アーキテクチャ", word: "共有メモリ (shared_buffers / wal_buffers)", answer: "全バックエンドプロセスが共有するデータブロックキャッシュ領域（shared_buffers）とWALレコード一時保管領域（wal_buffers）", tip: "shared_buffers はサーバー物理メモリの25%程度を目安に設定し、変更時はPostgreSQLの再起動が必要です。" },
+    { category: "一般知識・アーキテクチャ", word: "ローカルメモリ (work_mem / maintenance_work_mem / temp_buffers)", answer: "ソートやハッシュ結合ごとに確保される作業メモリ（work_mem）と、VACUUMやINDEX作成時に使われる保守用メモリ（maintenance_work_mem）", tip: "work_mem は「1接続あたり」ではなく「1クエリ内のソート・ハッシュ操作ごと」に割り当てられるため、大きくしすぎるとメモリ枯渇の原因になります。" },
+    { category: "一般知識・アーキテクチャ", word: "バックグラウンドプロセス (bgwriter / checkpointer / walwriter / autovacuum)", answer: "ダーティページの非同期書き出し（bgwriter）、チェックポイント実行（checkpointer）、WALディスク書き込み（walwriter）等の常駐プロセス", tip: "stats collector（統計情報収集）や logger（ログ出力）も重要なバックグラウンドプロセスです。" },
+    { category: "一般知識・アーキテクチャ", word: "WAL (Write-Ahead Logging / 先行書き込みログ)", answer: "データファイル本体を書き換える前に、変更履歴（WALレコード）を必ずWALファイル（pg_wal）へ書き込むことでクラッシュリカバリを保証する仕組み", tip: "トランザクションのコミット（COMMIT）時には、WALレコードがディスクへフラッシュされた時点で完了とみなされ、データ本体は後から非同期に書き出されます。" },
+    { category: "一般知識・アーキテクチャ", word: "チェックポイント (CHECKPOINT)", answer: "共有バッファ上の未書き出し変更データ（ダーティページ）をすべてデータファイルへ書き出し、リカバリ開始地点を確定する処理", tip: "checkpoint_timeout や max_wal_size に達すると自動実行され、クラッシュ復旧時に読み込むWAL量を制限します。" },
+    { category: "一般知識・アーキテクチャ", word: "PGDATA とデータディレクトリ構成 (base / global / pg_wal / pg_xact)", answer: "データベースクラスタのルートディレクトリ環境変数（PGDATA）と、各DBデータ（base）、共有カタログ（global）、WAL（pg_wal）の格納構造", tip: "旧バージョンで pg_xlog と呼ばれていたディレクトリは現在は「pg_wal」、pg_clog は「pg_xact」に名称変更されています（絶対に手動削除厳禁）。" },
+    { category: "一般知識・アーキテクチャ", word: "システムカタログ (pg_catalog / pg_class / pg_database / pg_stat_activity)", answer: "テーブル・列・ユーザー・権限・稼働状況などのメタデータを格納するPostgreSQL内部のシステムテーブル群", tip: "現在実行中のクエリや接続中セッションを確認する「pg_stat_activity」は運用・試験ともに超頻出です。" },
+    { category: "一般知識・アーキテクチャ", word: "OID (オブジェクト識別子)", answer: "データベース、テーブル、インデックス、ロールなどの内部オブジェクトを一意に識別するために割り当てられる符号なし4バイト整数", tip: "データディレクトリ（base/OID/OID）のディレクトリ名やファイル名には、各データベースやテーブルのOID（relfilenode）が使われています。" },
+    { category: "一般知識・アーキテクチャ", word: "テーブルスペース (TABLESPACE)", answer: "データベースオブジェクトのデータファイルをデフォルトのPGDATA以外の物理ディレクトリ（別ディスクやSSD等）に配置する機能", tip: "CREATE TABLESPACE 名前 LOCATION 'パス'; で作成し、PGDATA/pg_tblspc 配下にシンボリックリンクが作成されます。" },
+    { category: "一般知識・アーキテクチャ", word: "スキーマ (SCHEMA / search_path)", answer: "1つのデータベース内でテーブルやビューなどのオブジェクトを論理的にグループ化する名前空間（デフォルトは public スキーマ）", tip: "スキーマ名を省略した際の検索順序はパラメータ「search_path」（デフォルトは \"$user\", public）で制御されます。" },
+    { category: "一般知識・アーキテクチャ", word: "インデックスの種類 (B-tree / Hash / GIN / GiST / BRIN)", answer: "標準の等価・範囲検索用（B-tree）、全文検索・配列・JSONB用（GIN）、位置情報用（GiST）、巨大な時系列データ用（BRIN）", tip: "CREATE INDEX のデフォルトは B-tree です。配列やJSONBの要素検索には「GIN（汎用転置インデックス）」を使う点が頻出です。" },
+
+    // --- インストール・設定・コマンド前半 (10用語) ---
+    { category: "インストール・設定・コマンド", word: "ソースコードからのビルド手順 (./configure → make → make install)", answer: "PostgreSQLソースコードを展開し、環境設定（./configure）・コンパイル（make）・インストール（make install）を行う手順", tip: "デフォルトのインストール先は /usr/local/pgsql です。readline や zlib の開発パッケージ（-devel）が事前に必要になります。" },
+    { category: "インストール・設定・コマンド", word: "initdb コマンド", answer: "データベースクラスタのディレクトリ構造とシステムカタログを新規作成・初期化するコマンド（rootユーザーでは実行不可）", tip: "initdb -D /var/lib/pgsql/data --encoding=UTF8 --locale=C のようにデータディレクトリ、文字コード、ロケールを指定します。" },
+    { category: "インストール・設定・コマンド", word: "pg_ctl コマンド (start / stop / restart / reload / status)", answer: "PostgreSQLサーバーの起動・停止・設定再読み込み・状態確認を行う管理コマンド", tip: "pg_ctl stop -m fast（デフォルト：接続中クライアントを強制切断しロールバックして高速停止）、smart（全切断待ち）、immediate（即座に強制終了、次回起動時リカバリ）。" },
+    { category: "インストール・設定・コマンド", word: "postgresql.conf と設定反映 (SIGHUP / 再起動 / ALTER SYSTEM)", answer: "サーバーの動作パラメータを記述するメイン設定ファイルと、pg_ctl reload（または SELECT pg_reload_conf()）による動的反映", tip: "port や shared_buffers、max_connections は再起動が必要ですが、work_mem や log_min_duration_statement は reload だけで反映されます。" },
+    { category: "インストール・設定・コマンド", word: "pg_hba.conf (クライアント認証設定)", answer: "接続タイプ（local / host / hostssl）、データベース、ユーザー、接続元IP（CIDR）、認証方式（trust / scram-sha-256 / md5 / peer / reject）を定義するファイル", tip: "上から順番に評価され「最初に一致した行」のみが適用されます。変更後は pg_ctl reload で反映されます（再起動不要）。" },
+    { category: "インストール・設定・コマンド", word: "環境変数 (PGDATA / PGHOST / PGPORT / PGDATABASE / PGUSER / PGPASSWORD)", answer: "psql や管理コマンド実行時にオプションを省略した際のデフォルト接続先・データディレクトリを指定する環境変数", tip: "パスワードを環境変数 PGPASSWORD に書くのはセキュリティ上非推奨であり、ホームディレクトリの「~/.pgpass」（パーミッション 0600）を使うのが推奨です。" },
+    { category: "インストール・設定・コマンド", word: "psql メタコマンド (\\l / \\dt / \\d / \\du / \\c / \\i / \\q)", answer: "対話型ターミナル psql 内でバックスラッシュから始める管理コマンド（DB一覧 \\l、テーブル一覧 \\dt、テーブル定義 \\d、ロール一覧 \\du、DB切替 \\c）", tip: "\\i ファイル名 で外部SQLスクリプト実行、\\timing でクエリ実行時間の計測オン/オフ、\\? でメタコマンドヘルプ表示ができます。" },
+    { category: "インストール・設定・コマンド", word: "psql コマンドラインオプション (-U / -d / -h / -p / -c / -f / -l)", answer: "ユーザー名（-U）、DB名（-d）、ホスト（-h）、ポート（-p：デフォルト5432）、単一SQL実行（-c）、SQLファイル実行（-f）、DB一覧表示（-l）", tip: "psql -c \"SELECT version();\" のように指定するとSQLを1つ実行して即座に終了します。" },
+    { category: "インストール・設定・コマンド", word: "createdb / dropdb / createuser / dropuser", answer: "OSのシェル上から直接データベースやロールを作成・削除できるラッパーコマンド（内部で CREATE DATABASE / CREATE ROLE を実行）", tip: "SQLの CREATE DATABASE 文を直接実行するのと同じ動作をシェルから手軽に行えます。" },
+    { category: "インストール・設定・コマンド", word: "ロールと権限管理 (CREATE ROLE / CREATE USER / GRANT / REVOKE)", answer: "ユーザーとグループを統一的に扱う「ロール」の作成と、オブジェクト権限の付与（GRANT）・剥奪（REVOKE）", tip: "CREATE USER は「LOGIN 権限がデフォルトで有効な CREATE ROLE」と同じ意味です。スーパーユーザー属性は SUPERUSER で付与します。" },
+    // --- SQL基礎・DDL・DML (25用語) ---
+    { category: "SQL基礎・DDL・DML", word: "PostgreSQL 主要データ型 (INTEGER / BIGINT / NUMERIC / TEXT / VARCHAR / BOOLEAN / UUID)", answer: "整数型、任意精度の10進数値型（NUMERIC/DECIMAL）、可変長文字列（TEXT / VARCHAR(n)）、論理型、およびUUID型", tip: "PostgreSQLでは VARCHAR(n) と TEXT でパフォーマンス上の差はなく、長さ制限が不要なら TEXT を使うのが一般的です。金額計算には誤差のない NUMERIC を使います。" },
+    { category: "SQL基礎・DDL・DML", word: "連番型 (SERIAL / BIGSERIAL と GENERATED AS IDENTITY)", answer: "シーケンス（SEQUENCE）を自動生成して主キー等に自動採番を行う疑似データ型（SERIAL）および標準SQL構文（IDENTITY）", tip: "SERIAL型は内部的にシーケンスオブジェクトを作成するため、テーブルをロールバックしてもシーケンス番号は元に戻らず欠番が発生します。" },
+    { category: "SQL基礎・DDL・DML", word: "日付・時刻型 (DATE / TIME / TIMESTAMP / TIMESTAMPTZ / INTERVAL)", answer: "日付、時刻、タイムゾーンなし日時（TIMESTAMP）、タイムゾーン付き日時（TIMESTAMPTZ）、および時間間隔（INTERVAL）", tip: "TIMESTAMPTZ は内部的にUTCで格納し、クライアントの TimeZone 設定に応じて自動変換して表示するため推奨されます。" },
+    { category: "SQL基礎・DDL・DML", word: "JSON 型と JSONB 型", answer: "テキスト形式でそのまま保存する JSON 型と、バイナリ解析済み形式で格納しインデックス（GIN）や高速演算子を使える JSONB 型", tip: "通常の用途では空白やキー順序を保持する JSON 型よりも、検索・加工が高速で GIN インデックスを張れる「JSONB 型」が推奨されます。" },
+    { category: "SQL基礎・DDL・DML", word: "配列型 (ARRAY / int[] / ANY)", answer: "1つのカラムに複数の値を順序付きで格納できるPostgreSQL独自拡張のデータ型（要素の添字はデフォルトで 1 から開始）", tip: "WHERE 10 = ANY(scores) のように ANY 演算子を使って配列内に特定の値が含まれるかを検索できます。" },
+    { category: "SQL基礎・DDL・DML", word: "型キャスト (CAST(x AS type) と x::type)", answer: "あるデータ型の値を別のデータ型へ明示的に変換する標準SQL構文（CAST）と、PostgreSQL独自の短縮記法（::）", tip: "SELECT '2026-12-06'::DATE や SELECT '123'::INTEGER のようにコロン2つ（::）で簡潔に記述できます。" },
+    { category: "SQL基礎・DDL・DML", word: "CREATE TABLE と制約 (PRIMARY KEY / FOREIGN KEY / UNIQUE / NOT NULL / CHECK)", answer: "主キー制約、外部キー制約（参照整合性）、一意性制約、非NULL制約、および条件式による値検証（CHECK制約）", tip: "PRIMARY KEY は「UNIQUE + NOT NULL」と同じ効果を持ち、作成時に自動で B-tree インデックスが生成されます（FOREIGN KEY には自動作成されません）。" },
+    { category: "SQL基礎・DDL・DML", word: "外部キーの参照アクション (ON DELETE CASCADE / RESTRICT / SET NULL / NO ACTION)", answer: "親テーブルの行が削除・更新された際の子テーブルの振る舞い（連鎖削除、削除禁止、NULL設定）を定義するオプション", tip: "ON DELETE CASCADE を指定すると、親レコード削除時に紐づく子レコードも自動的にすべて削除されます。" },
+    { category: "SQL基礎・DDL・DML", word: "ALTER TABLE 文", answer: "既存テーブルの列追加（ADD COLUMN）、列削除（DROP COLUMN）、型変更（ALTER COLUMN ... TYPE）、制約追加、テーブル名変更を行うDDL", tip: "列名の変更は「ALTER TABLE テーブル名 RENAME COLUMN 旧列名 TO 新列名;」と記述します。" },
+    { category: "SQL基礎・DDL・DML", word: "DROP TABLE と TRUNCATE TABLE と DELETE の違い", answer: "テーブル定義ごと削除（DROP）、全行を高速削除し領域即解放（TRUNCATE）、条件指定で行削除（DELETE）", tip: "TRUNCATE はWAL出力が最小限で高速ですが、PostgreSQLではトランザクション内（BEGIN〜ROLLBACK）で実行すれば「ロールバック可能」である点が試験の超頻出ポイントです。" },
+    { category: "SQL基礎・DDL・DML", word: "ビュー (CREATE VIEW) とマテリアライズドビュー (CREATE MATERIALIZED VIEW)", answer: "SELECT文を仮想テーブルとして定義する通常ビューと、クエリ結果を物理的にディスクへ保存するマテリアライズドビュー", tip: "マテリアライズドビューのデータを最新状態に更新する際は「REFRESH MATERIALIZED VIEW ビュー名;」を実行します（自動更新はされません）。" },
+    { category: "SQL基礎・DDL・DML", word: "シーケンス操作関数 (nextval / currval / setval)", answer: "次の連番を取得（nextval）、現在セッションで最後に取得した値を参照（currval）、任意値にリセット（setval）する関数", tip: "同じセッション内でまだ一度も nextval() を呼んでいない状態で currval() を実行するとエラーになります。" },
+    { category: "SQL基礎・DDL・DML", word: "SELECT 文の実行順序と記述順序", answer: "記述順：SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT / OFFSET（論理実行順は FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY）", tip: "WHERE句はグループ化前の行を絞り込み、HAVING句は GROUP BY 後の集計結果に対して絞り込みを行います（WHERE句に集約関数は書けません）。" },
+    { category: "SQL基礎・DDL・DML", word: "NULL の扱い (IS NULL / IS NOT NULL / COALESCE / NULLIF)", answer: "未知の値を表す NULL の判定演算子と、最初の非NULL値を返す COALESCE()、2値が等しければ NULL を返す NULLIF()", tip: "「NULL = NULL」の結果は TRUE ではなく UNKNOWN（NULL）になるため、NULLの判定には必ず「IS NULL」を使います。COUNT(列名) は NULL を除外し、COUNT(*) は全行を数えます。" },
+    { category: "SQL基礎・DDL・DML", word: "パターンマッチング (LIKE / ILIKE / SIMILAR TO / ~)", answer: "ワイルドカード（%：0文字以上、_：任意の1文字）を使う LIKE（大文字小文字区別）と ILIKE（区別なし・PostgreSQL独自）", tip: "POSIX正規表現での一致判定には「~」（大文字小文字区別）や「~*」（区別なし）演算子を使用します。" },
+    { category: "SQL基礎・DDL・DML", word: "ORDER BY の NULLS FIRST / NULLS LAST", answer: "ソート結果における NULL 値の並び順を先頭（NULLS FIRST）または末尾（NULLS LAST）に明示指定するオプション", tip: "PostgreSQLのデフォルトでは、NULLは「他のどの値よりも大きい」とみなされるため、ASC（昇順）では末尾（NULLS LAST）、DESC（降順）では先頭（NULLS FIRST）になります。" },
+    { category: "SQL基礎・DDL・DML", word: "LIMIT と OFFSET (および FETCH FIRST ... ROWS ONLY)", answer: "取得する最大行数の制限（LIMIT）と、先頭からスキップする行数の指定（OFFSET）を行うページネーション句", tip: "結果を安定させるため、LIMIT / OFFSET を使う際は必ず一意な順序になるよう ORDER BY 句を併用します。" },
+    { category: "SQL基礎・DDL・DML", word: "INSERT ... ON CONFLICT (UPSERT)", answer: "一意性制約や主キーの重複（競合）が発生した際に、エラーにせず無視（DO NOTHING）または更新（DO UPDATE）を行う構文", tip: "ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name のように「EXCLUDED」テーブルを使って挿入しようとした値を参照できます。" },
+    { category: "SQL基礎・DDL・DML", word: "RETURNING 句 (INSERT / UPDATE / DELETE ... RETURNING)", answer: "データの追加・更新・削除と同時に、処理された行の自動採番IDや更新後の値を直接返すPostgreSQL独自拡張の便利な句", tip: "INSERT INTO users (name) VALUES ('Taro') RETURNING id; のように書くと、別途 SELECT を発行せずに採番された主キーを即座に取得できます。" },
+    { category: "SQL基礎・DDL・DML", word: "COPY 文と psql の \\copy コマンド", answer: "テーブルとCSV/テキストファイル間で高速に一括データインポート・エクスポートを行うコマンド", tip: "SQLの COPY 文は「DBサーバー上のファイル」を扱いスーパーユーザー権限が必要ですが、psql の \\copy は「クライアント側のファイル」を一般ユーザー権限で扱えます。" },
+    { category: "SQL基礎・DDL・DML", word: "テーブルの継承 (INHERITS) と宣言的パーティショニング (PARTITION BY)", answer: "親テーブルの列定義を引き継ぐテーブル継承と、範囲（RANGE）・リスト（LIST）・ハッシュ（HASH）で巨大テーブルを物理分割する機能", tip: "パーティショニングを使うと、検索条件に関係ないパーティションをスキップする「パーティションプルーニング」により検索が高速化します。" },
+    { category: "SQL基礎・DDL・DML", word: "外部データラッパー (FDW / postgres_fdw / file_fdw)", answer: "別のPostgreSQLサーバーやCSVファイルなど、外部データソースをローカルの外部テーブル（FOREIGN TABLE）としてSQL操作する仕組み", tip: "CREATE EXTENSION postgres_fdw; で有効化し、サーバー定義・ユーザーマッピング・外部テーブルを作成することでリモートDBとJOINできます。" },
+    { category: "SQL基礎・DDL・DML", word: "トリガー (CREATE TRIGGER) とストアドファンクション (PL/pgSQL)", answer: "INSERT/UPDATE/DELETE の前後（BEFORE / AFTER）に指定関数を自動実行する仕組みと、PostgreSQL標準手続き型言語 PL/pgSQL", tip: "トリガー関数内では、変更後の行を「NEW」、変更前の行を「OLD」という特殊レコード変数で参照できます。" },
+    { category: "SQL基礎・DDL・DML", word: "拡張機能 (CREATE EXTENSION / pg_stat_statements / pgcrypto)", answer: "PostgreSQLに追加機能や新しいデータ型・演算子・監視ビューを組み込むパッケージ管理機構", tip: "実行された全SQLの統計（実行回数・総時間・平均時間）を記録する「pg_stat_statements」はスロークエリ分析の定番拡張です。" },
+    { category: "SQL基礎・DDL・DML", word: "ドメイン (CREATE DOMAIN) と列挙型 (CREATE TYPE ... AS ENUM)", answer: "既存データ型に NOT NULL や CHECK 制約をまとめた再利用可能な独自型（DOMAIN）と、固定リストから選ぶ列挙型（ENUM）", tip: "郵便番号やメールアドレスなど、複数テーブルで共通のバリデーションルールを持たせたいカラムに DOMAIN が便利です。" },
+    // --- 関数・結合・副問合せ (14用語) ---
+    { category: "関数・結合・副問合せ", word: "文字列関数 (substring / position / length / trim / concat / string_agg)", answer: "部分文字列抽出（substring）、文字位置検索（position）、前後文字除去（trim）、グループ内の文字列連結（string_agg）", tip: "string_agg(name, ', ' ORDER BY name) を使うと、GROUP BY でまとめた複数行の文字列をカンマ区切りで1つの文字列に集約できます。" },
+    { category: "関数・結合・副問合せ", word: "数値関数 (round / trunc / ceil / floor / mod / random)", answer: "四捨五入（round）、切り捨て（trunc）、切り上げ（ceil）、床関数（floor）、剰余（mod）、0.0以上1.0未満の乱数（random）", tip: "負の数に対する挙動：ceil(-3.2) は -3、floor(-3.2) は -4、trunc(-3.2) は -3 になります。" },
+    { category: "関数・結合・副問合せ", word: "日付・時刻関数 (now / current_timestamp / date_trunc / extract / age)", answer: "現在日時取得（now()）、指定単位での切り捨て（date_trunc('month', ts)）、年・月・曜日等の抽出（extract）、経過期間算出（age）", tip: "トランザクション開始時刻を返す now() / current_timestamp に対し、clock_timestamp() はクエリ実行中の実際の現在時刻をリアルタイムに返します。" },
+    { category: "関数・結合・副問合せ", word: "CASE 式 (単純 CASE と検索 CASE)", answer: "SQL内で条件分岐を行い値を返す式（どの WHEN 条件にも一致せず ELSE 句も省略された場合は NULL を返す）", tip: "CASE WHEN score >= 80 THEN 'A' WHEN score >= 60 THEN 'B' ELSE 'C' END のように記述し、SELECT句だけでなく ORDER BY や WHERE 句でも使えます。" },
+    { category: "関数・結合・副問合せ", word: "結合の種類 (INNER JOIN / LEFT OUTER JOIN / RIGHT / FULL OUTER / CROSS JOIN)", answer: "一致行のみの内部結合、左表の全行を保持する左外部結合、両表の全行を保持する完全外部結合、直積を作る交差結合", tip: "外部結合で一致する相手行が存在しない場合、相手側の列にはすべて NULL が補完されます。" },
+    { category: "関数・結合・副問合せ", word: "自然結合 (NATURAL JOIN) と USING 句", answer: "両テーブルの同じ名前の全カラムで自動的に等価結合する NATURAL JOIN と、結合キー列名を明示指定する JOIN ... USING (id)", tip: "USING (dept_id) を使うと、結合結果の SELECT * で dept_id 列が重複せず1列にまとまります。" },
+    { category: "関数・結合・副問合せ", word: "集合演算子 (UNION / UNION ALL / INTERSECT / EXCEPT)", answer: "2つのSELECT結果の和集合（重複排除の UNION / 重複保持の UNION ALL）、積集合（INTERSECT）、差集合（EXCEPT）", tip: "UNION は重複排除のためにソート・ハッシュ処理が走るため、重複がないと分かっている場合は高速な「UNION ALL」を使うのがベストプラクティスです。" },
+    { category: "関数・結合・副問合せ", word: "副問合せ (サブクエリ: IN / NOT IN / EXISTS / NOT EXISTS / ANY / ALL)", answer: "SQL文の内部に埋め込むSELECT文（1行でも存在すれば真となる EXISTS と、リスト内のいずれかと比較する IN / ANY）", tip: "NOT IN のサブクエリ結果に「1つでも NULL が含まれると全体の結果が常に0件（UNKNOWN）になる」ため、NULLの可能性がある場合は NOT EXISTS を使います。" },
+    { category: "関数・結合・副問合せ", word: "相関副問合せ (Correlated Subquery)", answer: "外側のクエリの列を参照しながら、外側の1行ごとに繰り返し評価・実行される副問合せ", tip: "「各部署の中で平均給与より高い社員を抽出する」といったクエリで、EXISTS や比較演算子と組み合わせて使われます。" },
+    { category: "関数・結合・副問合せ", word: "共通テーブル式 (CTE / WITH 句 / WITH RECURSIVE)", answer: "クエリ内で一時的な名前付き結果セットを定義して可読性を高める WITH 句と、組織図や木構造をたどる再帰クエリ（WITH RECURSIVE）", tip: "WITH RECURSIVE は「非再帰項（初期クエリ） UNION ALL 再帰項（自分自身を参照するクエリ）」の形式で階層データを再帰探索します。" },
+    { category: "関数・結合・副問合せ", word: "ウィンドウ関数 (OVER / PARTITION BY / row_number / rank / dense_rank / lag / lead)", answer: "GROUP BY のように行を1つにまとめず、各行を保持したままグループ内での順位付けや累計・前後行参照を行う関数", tip: "同順位（1位が2人）の次の順位：row_number() は 1,2,3、rank() は 1,1,3（飛び番あり）、dense_rank() は 1,1,2（飛び番なし）になります。" },
+    { category: "関数・結合・副問合せ", word: "高度な集計 (GROUPING SETS / ROLLUP / CUBE)", answer: "1回のクエリで複数レベルのグループ化集計（小計・総計・クロス集計）を同時に算出する GROUP BY の拡張機能", tip: "ROLLUP(a, b) は (a, b), (a), () の階層的小計と総計を出し、CUBE(a, b) は (a, b), (a), (b), () の全組み合わせを出します。" },
+    { category: "関数・結合・副問合せ", word: "プリペアドステートメント (PREPARE / EXECUTE / DEALLOCATE)", answer: "SQLの構文解析と実行計画の生成を事前に1回だけ行い、パラメータ（$1, $2...）を変えて高速に繰り返し実行する仕組み", tip: "クエリ解析のオーバーヘッド削減に加え、SQLインジェクション攻撃を根本的に防ぐセキュリティ上の重要な仕組みです。" },
+    { category: "関数・結合・副問合せ", word: "EXPLAIN と EXPLAIN ANALYZE (実行計画の読み方)", answer: "オプティマイザが生成した予想実行計画（Seq Scan / Index Scan / Hash Join 等）を表示する EXPLAIN と、実際に実行して実測時間も表示する EXPLAIN ANALYZE", tip: "EXPLAIN ANALYZE は「実際にクエリ（INSERT/UPDATE/DELETE含む）を実行してしまう」ため、更新系SQLを調査する際は BEGIN; EXPLAIN ANALYZE ...; ROLLBACK; で囲みます。" },
+
+    // --- トランザクション・ロック (11用語) ---
+    { category: "トランザクション・ロック", word: "ACID 特性 (原子性・一貫性・独立性・永続性)", answer: "トランザクションが備えるべき4つの性質（Atomicity: 全か無か、Consistency: 整合性、Isolation: 独立性、Durability: 永続性）", tip: "PostgreSQLでは、すべてのSQL文が明示的な BEGIN がなくても暗黙的な1文トランザクションとして自動コミットモードで実行されます。" },
+    { category: "トランザクション・ロック", word: "BEGIN / COMMIT / ROLLBACK / SAVEPOINT (ROLLBACK TO)", answer: "トランザクションの開始・確定・全取消、およびトランザクション途中に部分的な巻き戻し地点を設ける SAVEPOINT 機能", tip: "エラーが発生したトランザクションブロック内では、ROLLBACK（または ROLLBACK TO セーブポイント名）を実行するまで以降のSQLはすべて拒否されます。" },
+    { category: "トランザクション・ロック", word: "トランザクション分離レベル (Read Committed / Repeatable Read / Serializable)", answer: "同時実行トランザクション間の隔離度合いを定める設定（PostgreSQLのデフォルトは Read Committed）", tip: "PostgreSQLでは標準SQLの4段階のうち「Read Uncommitted」を指定しても内部的には「Read Committed」として動作するため、ダーティリードは一切発生しません。" },
+    { category: "トランザクション・ロック", word: "同時実行時の異常現象 (ダーティリード / ファジーリード / ファントムリード / シリアライゼーション異常)", answer: "未コミット読取（ダーティ）、同一行の再読取値変化（ファジー/ノンリピータブル）、検索条件に一致する行の増減（ファントム）", tip: "PostgreSQLの Repeatable Read では、標準SQLと異なりファントムリードも防止されます（直列化失敗時は ERROR: could not serialize access が発生しリトライが必要）。" },
+    { category: "トランザクション・ロック", word: "MVCC (多版同時実行制御 / xmin / xmax)", answer: "データの更新・削除時に既存行を直接上書きせず新しいバージョン（タプル）を追加することで、読み取りと書き込みが互いをブロックしない仕組み", tip: "各行の隠しシステム列「xmin（挿入トランザクションID）」と「xmax（削除/更新トランザクションID）」を見て、自分のトランザクションから可視かどうかを判定します。" },
+    { category: "トランザクション・ロック", word: "行レベルロック (SELECT ... FOR UPDATE / FOR SHARE / NOWAIT / SKIP LOCKED)", answer: "UPDATE や DELETE、または SELECT FOR UPDATE によって特定の行に対して取得される排他ロック・共有ロック", tip: "NOWAIT を付けるとロック解放を待たずに即エラーを返し、SKIP LOCKED を付けるとロック中の行をスキップして取得するためジョブキュー処理で重宝されます。" },
+    { category: "トランザクション・ロック", word: "テーブルレベルロック (LOCK TABLE / ACCESS SHARE 〜 ACCESS EXCLUSIVE)", answer: "SELECT（ACCESS SHARE）から DROP TABLE / TRUNCATE / VACUUM FULL（ACCESS EXCLUSIVE）まで8段階の強さを持つテーブルロック", tip: "通常の VACUUM は読み書きをブロックしませんが、「VACUUM FULL」や「CLUSTER」「REINDEX（CONCURRENTLYなし）」は最も強い ACCESS EXCLUSIVE ロックを取り全アクセスを遮断します。" },
+    { category: "トランザクション・ロック", word: "デッドロック (Deadlock) と deadlock_timeout", answer: "2つ以上のトランザクションが互いのロック解放を永久に待ち合う状態（PostgreSQLは deadlock_timeout 経過後に自動検出し片方を強制アボート）", tip: "デフォルトでは deadlock_timeout（1秒）経過後にデッドロック検出処理が走り、一方のトランザクションをロールバックしてもう一方を進行させます。" },
+    { category: "トランザクション・ロック", word: "2相コミット (PREPARE TRANSACTION / COMMIT PREPARED)", answer: "複数のデータベースや外部リソースにまたがる分散トランザクションの整合性を保証するための準備フェーズと確定フェーズ", tip: "デフォルトでは max_prepared_transactions = 0 で無効化されており、利用する場合は postgresql.conf で 1 以上に設定して再起動します。" },
+    { category: "トランザクション・ロック", word: "トランザクション ID 周回問題 (Transaction ID Wraparound / autovacuum_freeze_max_age)", answer: "32ビット符号なし整数（約42億）のトランザクションIDが一周して過去データが未来のデータと誤認されるのを防ぐ「凍結（Freeze）」処理", tip: "古いタプルの xmin を特殊な FrozenXID に書き換える「凍結処理（VACUUM FREEZE）」を定期実行することで、周回によるデータ消失やDB強制停止を防ぎます。" },
+    { category: "トランザクション・ロック", word: "pg_locks ビューとロック競合の解消 (pg_cancel_backend / pg_terminate_backend)", answer: "現在保持・待機中のロック一覧（pg_locks）の確認と、クエリのみキャンセル（pg_cancel_backend）またはセッション強制切断（pg_terminate_backend）", tip: "pg_cancel_backend(PID) は実行中クエリだけを中断（SIGINT）、pg_terminate_backend(PID) はバックエンドプロセスごと接続を強制終了（SIGTERM）します。" },
+    // --- バックアップ・保守・監視 (25用語) ---
+    { category: "バックアップ・保守・監視", word: "pg_dump と pg_restore", answer: "単一データベースの論理バックアップを取得する pg_dump と、カスタム形式（-Fc）やディレクトリ形式（-Fd）を復元する pg_restore", tip: "プレーンテキスト形式（-Fp、デフォルト）で出力したダンプは psql -f で復元し、カスタム形式（-Fc）は pg_restore で並列復元（-j）や特定テーブルのみ復元が可能です。" },
+    { category: "バックアップ・保守・監視", word: "pg_dumpall", answer: "データベースクラスタ内の「全データベース」と、pg_dump では保存されない「ロール（ユーザー）やテーブルスペース等のグローバルオブジェクト」をまとめてSQLダンプするコマンド", tip: "pg_dumpall --globals-only（-g）を使うと、ロール定義や権限などのグローバルオブジェクトだけを抽出できます。" },
+    { category: "バックアップ・保守・監視", word: "物理バックアップ (pg_basebackup) とオンラインバックアップ", answer: "データベースクラスタ全体のデータディレクトリをバイナリレベルで丸ごとコピーする物理バックアップツール", tip: "pg_basebackup -D バックアップ先 -Ft -z -P -X stream のように実行すると、バックアップ中に生成されたWALも同時にストリーミング取得できます。" },
+    { category: "バックアップ・保守・監視", word: "PITR (ポイントインタイムリカバリ / 継続的アーカイブ)", answer: "ベースバックアップとアーカイブ済みWAL（archive_mode = on / archive_command）を組み合わせ、障害直前や任意の過去時点まで復元する手法", tip: "リカバリ時は recovery.signal ファイル（PostgreSQL 12以降）をPGDATAに配置し、postgresql.conf に restore_command や recovery_target_time を指定して起動します。" },
+    { category: "バックアップ・保守・監視", word: "ストリーミングレプリケーション (プライマリ / スタンバイ / wal_level)", answer: "プライマリサーバーのWALレコードをリアルタイムでスタンバイサーバーへ転送・適用して同期/非同期レプリカを維持する高可用性機能", tip: "wal_level は replica（または logical）以上が必要。スタンバイサーバー側には standby.signal ファイルを配置して読み取り専用（ホットスタンバイ）で起動します。" },
+    { category: "バックアップ・保守・監視", word: "ロジカルレプリケーション (PUBLICATION / SUBSCRIPTION)", answer: "WALから論理的なデータ変更（INSERT/UPDATE/DELETE）を抽出し、テーブル単位・異なるメジャーバージョン間でレプリケーションする機能", tip: "wal_level = logical が必須。物理レプリケーションと異なり、特定のテーブルだけの複製や異なるOS/メジャーバージョン間の無停止アップグレードにも使えます。" },
+    { category: "バックアップ・保守・監視", word: "pg_upgrade", answer: "メジャーバージョンアップグレード時に pg_dumpall による再ロードを行わず、既存データファイルを直接変換・リンク（--link）して高速移行するツール", tip: "新旧2つのPostgreSQLバイナリとデータディレクトリを用意して実行します。実行後は統計情報が引き継がれないため、必ず vacuumdb --all --analyze-in-stages を実行します。" },
+    { category: "バックアップ・保守・監視", word: "VACUUM と VACUUM FULL", answer: "MVCCで生じた不要タプル（デッドタプル）を再利用可能領域として回収する VACUUM と、テーブルを別ファイルへ再構築してOSへディスク容量を返却する VACUUM FULL", tip: "通常の VACUUM はロック競合を起こさずOSへのファイルサイズ縮小は行いませんが、VACUUM FULL は ACCESS EXCLUSIVE ロックを取りファイルサイズ自体を縮小します。" },
+    { category: "バックアップ・保守・監視", word: "ANALYZE と VACUUM ANALYZE", answer: "テーブル内のデータ分布統計情報（pg_statistic）を収集・更新し、クエリオプティマイザが最適な実行計画を選べるようにするコマンド", tip: "大量のデータ挿入・更新・削除を行った直後は統計情報が古くなり遅い実行計画が選ばれやすいため、ANALYZE を手動実行するのが定石です。" },
+    { category: "バックアップ・保守・監視", word: "自動バキューム (autovacuum)", answer: "テーブルの更新・削除行数や挿入行数がしきい値を超えた際に、バックグラウンドで自動的に VACUUM と ANALYZE を実行するデーモン", tip: "autovacuum を無効化するとデッドタプルの肥大化やトランザクションID周回問題を引き起こすため、原則として常に有効（on）にして運用します。" },
+    { category: "バックアップ・保守・監視", word: "REINDEX (および REINDEX CONCURRENTLY)", answer: "肥大化・断片化したインデックスや破損したインデックスを再構築するコマンド（CONCURRENTLY を付けると更新をブロックせず再構築可能）", tip: "通常の CREATE INDEX や REINDEX はテーブルの書き込み（INSERT/UPDATE/DELETE）をブロックしますが、CONCURRENTLY オプションで無停止作成・再構築ができます。" },
+    { category: "バックアップ・保守・監視", word: "CLUSTER コマンド", answer: "指定したインデックスの並び順に従ってテーブルの物理的な行格納順序を並べ替えるコマンド（1回限りの物理整列）", tip: "範囲検索のディスクI/O効率が大幅に向上しますが、ACCESS EXCLUSIVE ロックを取得し、以降のINSERT/UPDATEの順序までは自動維持しません。" },
+    { category: "バックアップ・保守・監視", word: "pg_stat_activity ビュー", answer: "現在接続中のバックエンドプロセスのPID、ユーザー、実行中クエリ（query）、状態（active / idle / idle in transaction）、待機イベントを表示するシステムビュー", tip: "「idle in transaction（トランザクションを開始したまま放置）」状態のセッションはロック保持やVACUUM阻害の原因になるため監視対象として頻出です。" },
+    { category: "バックアップ・保守・監視", word: "スロークエリログ (log_min_duration_statement)", answer: "指定したミリ秒数（例：1000 = 1秒）以上かかったSQL文をサーバーログへ自動記録する postgresql.conf の重要パラメータ", tip: "0 を設定するとすべてのSQL文をログ出力し、-1（デフォルト）で無効化されます。ボトルネック調査の第一歩として使われます。" },
+    { category: "バックアップ・保守・監視", word: "ログ関連パラメータ (logging_collector / log_destination / log_line_prefix / log_statement)", answer: "ログファイル収集の有効化（logging_collector）、出力先（stderr / csvlog / syslog）、ログ行頭フォーマット、および記録するSQL種別（none / ddl / mod / all）", tip: "log_statement = 'ddl' にすると CREATE / ALTER / DROP などのスキーマ変更SQLだけを監査ログとして記録できます。" },
+    { category: "バックアップ・保守・監視", word: "pg_stat_user_tables / pg_stat_user_indexes", answer: "各テーブルのシーケンシャルスキャン回数・インデックススキャン回数・挿入/更新/削除行数・デッドタプル数（n_dead_tup）を確認できる統計ビュー", tip: "seq_scan が極端に多く idx_scan が少ない大きなテーブルは、インデックス作成候補の特定に役立ちます。" },
+    { category: "バックアップ・保守・監視", word: "vacuumdb / reindexdb / clusterdb", answer: "OSのシェルから複数のデータベースやクラスタ全体（--all）に対して VACUUM / ANALYZE / REINDEX / CLUSTER を一括実行するCLIツール", tip: "vacuumdb --all --analyze-only（-a -Z）を使うと、全データベースの統計情報（ANALYZE）だけを素早く更新できます。" },
+    { category: "バックアップ・保守・監視", word: "pg_isready", answer: "PostgreSQLサーバーの接続受付状態（accepting connections / rejecting connections / no response）を確認するヘルスチェックコマンド", tip: "ロードバランサーや監視スクリプト、コンテナのヘルスチェックでDBの起動完了を判定する際の標準コマンドです。" },
+    { category: "バックアップ・保守・監視", word: "パスワード暗号化方式 (scram-sha-256 と md5)", answer: "現在のPostgreSQL標準の強力なチャレンジレスポンス認証方式（scram-sha-256）と、旧来のハッシュ認証方式（md5）", tip: "password_encryption パラメータと pg_hba.conf の認証方式を一致させる必要があります（平文パスワード送信の password 方式は非推奨）。" },
+    { category: "バックアップ・保守・監視", word: "SSL/TLS 接続暗号化 (ssl = on / hostssl)", answer: "クライアントとPostgreSQLサーバー間の通信経路をSSL/TLSで暗号化する設定（server.crt と server.key を配置）", tip: "pg_hba.conf の接続タイプに「hostssl」を指定すると、SSL暗号化通信のみを許可し非暗号化接続を拒否できます。" },
+    { category: "バックアップ・保守・監視", word: "列レベル権限と行レベルセキュリティ (RLS / CREATE POLICY)", answer: "特定の列（カラム）のみへの SELECT/UPDATE 権限付与と、ユーザーや条件に応じてアクセス可能な「行」を自動フィルタリングする RLS 機能", tip: "ALTER TABLE テーブル名 ENABLE ROW LEVEL SECURITY; を実行し、CREATE POLICY でアクセス条件式を定義します（テーブルオーナー自身はデフォルトでRLSをバイパスします）。" },
+    { category: "バックアップ・保守・監視", word: "コネクションプーリング (PgBouncer / Pgpool-II)", answer: "クライアントからの大量接続を中継し、PostgreSQLバックエンドプロセスの頻繁な生成（fork）オーバーヘッドを削減するミドルウェア", tip: "Pgpool-II はコネクションプーリングに加え、負荷分散（ロードバランス）や自動フェイルオーバー機能も備えています。" },
+    { category: "バックアップ・保守・監視", word: "TOAST (The Oversized-Attribute Storage Technique)", answer: "1ページ（デフォルト8KB）に収まらない巨大な可変長データ（長いTEXTやJSONB等）を自動的に圧縮・分割して別領域へ格納する仕組み", tip: "PostgreSQLでは原則として1行が複数ページにまたがることを許容しないため、約2KBを超える大きな列値は自動的にTOASTテーブルへ退避されます。" },
+    { category: "バックアップ・保守・監視", word: "ホットスタンバイ (hot_standby = on)", answer: "リカバリ中（アーカイブログ適用中）またはストリーミングレプリケーション中のスタンバイサーバーに対して、読み取り専用（SELECT）クエリの実行を許可する機能", tip: "集計クエリやBIレポートの読み取り負荷をスタンバイサーバーへ逃がす（リードレプリカ運用）際に必須の設定です。" },
+    { category: "バックアップ・保守・監視", word: "レプリケーションスロット (Replication Slot)", answer: "スタンバイサーバーがまだ受信していないWALセグメントを、プライマリサーバーが誤って削除・リサイクルしないよう保持を保証する仕組み", tip: "スタンバイが長時間停止するとプライマリの pg_wal ディスクが満杯になるリスクがあるため、pg_replication_slots ビューでの監視が重要です。" }
+  ];
+
+  const MASTERED_STORAGE_KEY = "oss_db_silver_100words_mastered_v1";
+  const WRONG_COUNTS_STORAGE_KEY = "oss_db_silver_100words_wrong_v1";
+
+  let currentCategory = "ALL";
+  let currentMode = "normal";
+  let masteredWords = JSON.parse(localStorage.getItem(MASTERED_STORAGE_KEY)) || [];
+  let wrongCounts = JSON.parse(localStorage.getItem(WRONG_COUNTS_STORAGE_KEY)) || {};
+
+  let currentQueue = [];
+  let wrongWords = [];
+  let currentIndex = 0;
+  let isReviewMode = false;
+  let isWeakListOpen = false;
+  let isQuestionAnswered = false;
+
+  function shuffle(array) {
+    return array.slice().sort(() => Math.random() - 0.5);
+  }
+
+  function getFilteredList() {
+    if (currentCategory === "ALL") {
+      return wordList;
+    }
+    return wordList.filter(item => item.category === currentCategory);
+  }
+
+  function updateStats() {
+    const targetList = getFilteredList();
+    const masteredInCat = targetList.filter(item => masteredWords.includes(item.word)).length;
+    document.getElementById("mastered-count").textContent = `習得済み: ${masteredInCat} / ${targetList.length}用語`;
+  }
+  function toggleWeakListView() {
+    isWeakListOpen = !isWeakListOpen;
+    const quizView = document.getElementById("quiz-view");
+    const weakView = document.getElementById("weak-list-view");
+    const toggleBtn = document.getElementById("toggle-view-btn");
+
+    if (isWeakListOpen) {
+      quizView.style.display = "none";
+      weakView.style.display = "block";
+      toggleBtn.textContent = "✏️ クイズに戻る";
+      renderWeakList();
+    } else {
+      weakView.style.display = "none";
+      quizView.style.display = "block";
+      toggleBtn.textContent = "📊 苦手一覧";
+    }
+  }
+
+  function renderWeakList() {
+    const container = document.getElementById("weak-list-container");
+    const titleEl = document.getElementById("weak-list-title");
+
+    const weakItems = wordList
+      .filter(item => (wrongCounts[item.word] || 0) > 0)
+      .sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+
+    titleEl.textContent = `📊 苦手用語ランキング（${weakItems.length}件）`;
+    container.innerHTML = "";
+
+    if (weakItems.length === 0) {
+      container.innerHTML = `<p style="text-align:center; color:#666; padding:30px 0;">現在、間違えた用語はありません！<br>素晴らしいです！</p>`;
+      return;
+    }
+
+    weakItems.forEach((item, idx) => {
+      const count = wrongCounts[item.word];
+      const div = document.createElement("div");
+      div.className = "weak-item";
+      div.innerHTML = `
+        <div class="weak-item-top">
+          <div>
+            <span class="weak-cat-tag">${item.category}</span>
+            <span class="weak-word">${idx + 1}. ${item.word}</span>
+          </div>
+          <span class="weak-count-tag">誤答 ${count}回</span>
+        </div>
+        <div class="weak-answer">${item.answer}</div>
+        <div class="weak-tip">💡 ${item.tip}</div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function changeFilter() {
+    currentCategory = document.getElementById("category-select").value;
+    currentMode = document.getElementById("mode-select").value;
+    updateStats();
+    startNextSet();
+  }
+
+  function resetProgress() {
+    if (confirm("OSS-DB Silver（全100用語）の習得済みデータと誤答回数履歴をすべてリセットしますか？")) {
+      masteredWords = [];
+      wrongCounts = {};
+      localStorage.removeItem(MASTERED_STORAGE_KEY);
+      localStorage.removeItem(WRONG_COUNTS_STORAGE_KEY);
+      updateStats();
+      if (isWeakListOpen) {
+        renderWeakList();
+      }
+      startNextSet();
+    }
+  }
+
+  function startNextSet() {
+    const targetList = getFilteredList();
+
+    if (currentMode === "weak") {
+      const weakItems = targetList.filter(item => (wrongCounts[item.word] || 0) > 0);
+      if (weakItems.length === 0) {
+        showNoWeakWords();
+        return;
+      }
+      const sortedWeak = shuffle(weakItems).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+      startQuiz(sortedWeak.slice(0, QUESTIONS_PER_ROUND), false);
+      return;
+    }
+
+    const unmastered = targetList.filter(item => !masteredWords.includes(item.word));
+    if (unmastered.length === 0) {
+      showAllComplete();
+      return;
+    }
+
+    const prioritized = shuffle(unmastered).sort((a, b) => (wrongCounts[b.word] || 0) - (wrongCounts[a.word] || 0));
+    const nextBatch = prioritized.slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  function startFreeRandomSet() {
+    const targetList = getFilteredList();
+    const nextBatch = shuffle(targetList).slice(0, QUESTIONS_PER_ROUND);
+    startQuiz(nextBatch, false);
+  }
+
+  function startQuiz(words, review = false) {
+    currentQueue = review ? shuffle(words) : words;
+    wrongWords = [];
+    currentIndex = 0;
+    isReviewMode = review;
+    updateStats();
+    document.getElementById("review-badge").style.display = isReviewMode ? "inline-block" : "none";
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    isQuestionAnswered = false;
+    document.getElementById("feedback-area").style.display = "none";
+
+    const q = currentQueue[currentIndex];
+    document.getElementById("progress").textContent = `問題 ${currentIndex + 1} / ${currentQueue.length}`;
+
+    const catBadge = document.getElementById("cat-badge");
+    catBadge.style.display = "inline-block";
+    catBadge.textContent = q.category;
+
+    const wCount = wrongCounts[q.word] || 0;
+    const wrongBadge = document.getElementById("wrong-badge");
+    if (wCount > 0) {
+      wrongBadge.style.display = "inline-block";
+      wrongBadge.textContent = `誤答 ${wCount}回`;
+    } else {
+      wrongBadge.style.display = "none";
+    }
+
+    let askReverse = false;
+    if (currentMode === "reverse") {
+      askReverse = true;
+    } else if (currentMode === "random" || currentMode === "weak") {
+      askReverse = Math.random() < 0.5;
+    }
+
+    const wordEl = document.getElementById("word");
+    let correctAnswer = "";
+    let otherOptions = [];
+
+    const sameCatOthers = wordList.filter(item => item.word !== q.word && item.category === q.category);
+    const diffCatOthers = wordList.filter(item => item.word !== q.word && item.category !== q.category);
+    const orderedDistractors = [...shuffle(sameCatOthers), ...shuffle(diffCatOthers)];
+
+    if (!askReverse) {
+      wordEl.className = "term-mode";
+      wordEl.textContent = q.word;
+      correctAnswer = q.answer;
+      otherOptions = orderedDistractors.map(item => item.answer);
+    } else {
+      wordEl.className = "desc-mode";
+      wordEl.textContent = q.answer;
+      correctAnswer = q.word;
+      otherOptions = orderedDistractors.map(item => item.word);
+    }
+
+    const randomWrongChoices = otherOptions.slice(0, 3);
+    const allChoices = shuffle([correctAnswer, ...randomWrongChoices]);
+
+    const choicesDiv = document.getElementById("choices");
+    choicesDiv.innerHTML = "";
+    allChoices.forEach((choice, index) => {
+      const btn = document.createElement("button");
+      btn.className = "choice-btn";
+      btn.dataset.choice = choice;
+      btn.innerHTML = `<span class="key-num">${index + 1}</span><span>${choice}</span>`;
+      btn.onclick = () => checkAnswer(btn, choice, correctAnswer);
+      choicesDiv.appendChild(btn);
+    });
+  }
+  function checkAnswer(selectedBtn, selected, correctAnswer) {
+    if (isQuestionAnswered) return;
+    isQuestionAnswered = true;
+
+    const buttons = document.querySelectorAll(".choice-btn");
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.choice === correctAnswer) {
+        b.classList.add("correct-choice");
+      }
+    });
+
+    const q = currentQueue[currentIndex];
+    const resultEl = document.getElementById("result");
+
+    if (selected === correctAnswer) {
+      resultEl.textContent = "⭕ 正解！";
+      resultEl.style.color = "#2f855a";
+
+      if (!masteredWords.includes(q.word)) {
+        masteredWords.push(q.word);
+        localStorage.setItem(MASTERED_STORAGE_KEY, JSON.stringify(masteredWords));
+        updateStats();
+      }
+    } else {
+      selectedBtn.classList.add("wrong-choice");
+      resultEl.textContent = `❌ 不正解...`;
+      resultEl.style.color = "#c53030";
+      wrongWords.push(q);
+
+      wrongCounts[q.word] = (wrongCounts[q.word] || 0) + 1;
+      localStorage.setItem(WRONG_COUNTS_STORAGE_KEY, JSON.stringify(wrongCounts));
+    }
+
+    document.getElementById("tip-text").textContent = q.tip;
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.textContent = (currentIndex + 1 < currentQueue.length) ? "次の問題へ ➔ (Enter)" : "結果を見る ➔ (Enter)";
+    document.getElementById("feedback-area").style.display = "block";
+  }
+
+  function goNextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQueue.length) {
+      loadQuestion();
+    } else {
+      finishRound();
+    }
+  }
+
+  function finishRound() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    wordEl.className = "term-mode";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+
+    if (wrongWords.length > 0) {
+      wordEl.textContent = "復習タイム！";
+      document.getElementById("progress").textContent = `残り ${wrongWords.length} 問`;
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `間違えた ${wrongWords.length} 問を復習する (Enter)`;
+      btn.onclick = () => startQuiz(wrongWords, true);
+      choicesDiv.appendChild(btn);
+    } else {
+      if (currentMode === "weak") {
+        wordEl.textContent = "💪 苦手セット完了！";
+        document.getElementById("progress").textContent = "完了";
+        document.getElementById("review-badge").style.display = "none";
+
+        const btn = document.createElement("button");
+        btn.className = "restart-btn";
+        btn.textContent = "もう一度苦手用語を特訓する (Enter)";
+        btn.onclick = () => startNextSet();
+        choicesDiv.appendChild(btn);
+        return;
+      }
+
+      const targetList = getFilteredList();
+      const remaining = targetList.filter(item => !masteredWords.includes(item.word)).length;
+      if (remaining === 0) {
+        showAllComplete();
+        return;
+      }
+
+      wordEl.textContent = "🎉 セットクリア！";
+      document.getElementById("progress").textContent = `残り ${remaining} 用語`;
+      document.getElementById("review-badge").style.display = "none";
+
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = `次の ${Math.min(QUESTIONS_PER_ROUND, remaining)} 問へ進む (Enter)`;
+      btn.onclick = () => startNextSet();
+      choicesDiv.appendChild(btn);
+    }
+  }
+
+  function showNoWeakWords() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    wordEl.className = "term-mode";
+    wordEl.textContent = "✨ 苦手用語はありません！";
+    document.getElementById("progress").textContent = "誤答履歴 0件";
+
+    const btn = document.createElement("button");
+    btn.className = "restart-btn";
+    btn.textContent = "通常モード（用語 → 説明）に戻る (Enter)";
+    btn.onclick = () => {
+      document.getElementById("mode-select").value = "normal";
+      changeFilter();
+    };
+    choicesDiv.appendChild(btn);
+  }
+
+  function showAllComplete() {
+    isQuestionAnswered = false;
+    const choicesDiv = document.getElementById("choices");
+    const wordEl = document.getElementById("word");
+    document.getElementById("feedback-area").style.display = "none";
+    choicesDiv.innerHTML = "";
+    document.getElementById("cat-badge").style.display = "none";
+    document.getElementById("wrong-badge").style.display = "none";
+    document.getElementById("review-badge").style.display = "none";
+
+    const catTitle = currentCategory === "ALL" ? "全100用語" : `【${currentCategory}】`;
+    wordEl.className = "term-mode";
+    wordEl.textContent = `🏆 ${catTitle} コンプリート！`;
+    document.getElementById("progress").textContent = "完了";
+
+    const freeBtn = document.createElement("button");
+    freeBtn.className = "restart-btn";
+    freeBtn.textContent = `この範囲からランダムに ${QUESTIONS_PER_ROUND} 問解く (Enter)`;
+    freeBtn.onclick = () => startFreeRandomSet();
+    choicesDiv.appendChild(freeBtn);
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "sub-btn";
+    resetBtn.textContent = "全記録をリセットして最初からやる";
+    resetBtn.onclick = () => resetProgress();
+    choicesDiv.appendChild(resetBtn);
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (isWeakListOpen) return;
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+
+    if (["1", "2", "3", "4"].includes(e.key) && !isQuestionAnswered) {
+      const idx = parseInt(e.key, 10) - 1;
+      const buttons = document.querySelectorAll(".choice-btn");
+      if (buttons[idx] && !buttons[idx].disabled) {
+        buttons[idx].click();
+      }
+    }
+
+    if (e.key === "Enter" || e.key === " ") {
+      const feedbackArea = document.getElementById("feedback-area");
+      if (feedbackArea.style.display === "block") {
+        e.preventDefault();
+        document.getElementById("next-btn").click();
+        return;
+      }
+
+      const restartBtn = document.querySelector("#choices .restart-btn");
+      if (restartBtn) {
+        e.preventDefault();
+        restartBtn.click();
+      }
+    }
+  });
+
+  updateStats();
+  startNextSet();
+</script>
+
+</body>
+</html>
